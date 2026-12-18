@@ -7,12 +7,15 @@
 <meta name="claude:search" content="SkillGraph: интерактивное древо навыков для IT-обучения в стиле RPG. Узлы открываются по зависимостям, есть квест-карточки, Pomodoro-таймер и живая лента активности других учеников. Тёмный киберминимализм со стеклянными панелями, похоже на дерево навыков из Path of Exile.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-:root{--bg:#0B0C10;--panel:rgba(22,24,32,.62);--line:rgba(255,255,255,.09);--text:#E6E8EE;--dim:#8A90A0;--blue:#00F0FF;--green:#39FF14;--violet:#9B7BD6;--lock:#3A3F4B;color-scheme:dark;
+:root{--bg:#0B0C10;--panel:rgba(22,24,32,.62);--line:rgba(255,255,255,.09);--text:#E6E8EE;--dim:#8A90A0;--blue:#00F0FF;--green:#39FF14;--violet:#9B7BD6;--lock:#3A3F4B;--pink:#FF2E97;color-scheme:dark;
 --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
-body{background:radial-gradient(1200px 700px at 50% 40%,#151822 0,var(--bg) 70%)}
+body{position:relative;background:radial-gradient(700px 500px at 12% 8%,rgba(255,46,151,.18),transparent 70%),radial-gradient(800px 600px at 92% 88%,rgba(0,240,255,.15),transparent 70%),radial-gradient(600px 400px at 60% 40%,rgba(155,123,214,.12),transparent 70%),linear-gradient(180deg,#0B0C10,#0e0a1a)}
+body::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,240,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);animation:grid 14s linear infinite}
+@keyframes grid{to{background-position:0 48px,48px 0}}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
 svg#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 svg#map.drag{cursor:grabbing}
 .glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px}
@@ -79,6 +82,20 @@ svg#map.drag{cursor:grabbing}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{border-color:#ff4d6d;color:#ff8aa0}
 #toast.ok{border-color:var(--green);color:var(--green)}
+.glass{box-shadow:0 0 0 1px rgba(0,240,255,.05),0 10px 40px rgba(255,46,151,.08)}
+#brand h1 b{display:inline-block;text-shadow:2px 0 var(--pink),-2px 0 rgba(57,255,20,.5);animation:gl 4s steps(1) infinite}
+@keyframes gl{92%{transform:none}93%{transform:translateX(3px)}95%{transform:translateX(-3px)}96%{transform:none}}
+.node.available .ring{stroke-dasharray:10 6;transform-box:fill-box;transform-origin:center;animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.art{max-height:150px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6;margin-bottom:10px;background:rgba(0,0,0,.25)}
+.vid{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
+.prog{height:4px;background:#222633;border-radius:9px;margin:8px 0 4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width 1s linear}
+.hn{font:11px var(--mono);color:var(--dim);margin:6px 0 12px;min-height:16px}.hn a{color:var(--blue)}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;font-size:13px}
+.opt.good{border-color:var(--green);color:var(--green);background:rgba(57,255,20,.1)}
+.opt.bad{border-color:var(--pink);color:var(--pink);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.edge.on,.node .core{animation:none!important}}
 </style>
 </head>
@@ -88,6 +105,7 @@ svg#map.drag{cursor:grabbing}
 <div class="hud glass" id="brand">
   <h1>SKILL<b>GRAPH</b></h1>
   <div class="xp"><span id="lvl">LVL 1</span><span id="xp">0 XP</span></div>
+  <div class="xp"><span>УЗЛЫ</span><span id="cnt"></span></div>
   <div class="bar"><i id="xpbar"></i></div>
 </div>
 
@@ -97,7 +115,7 @@ svg#map.drag{cursor:grabbing}
   <div style="display:flex;flex-direction:column;gap:5px"><button class="btn" id="pgo">СТАРТ</button><button class="btn" id="prs">СБРОС</button></div>
 </div>
 
-<div class="hud glass" id="feed"><h3>LIVE АКТИВНОСТЬ <span id="online">● 0</span></h3><ul id="feedlist"></ul></div>
+
 <div class="hud glass" id="zoom"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="zfit">⌖</button></div>
 <div id="hint">колесо — зум · перетаскивание — навигация · клик по узлу — квест</div>
 
@@ -125,6 +143,24 @@ const N=[
  {id:'ai',ab:'AI',label:'AI Agents',x:1040,y:640,req:['api','ws'],xp:200,cat:'ai',d:'Tool use, RAG, оркестрация LLM-агентов.',q:'Собери агента с поиском и памятью.'}
 ];
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+/* y — id видео YouTube, d — секунд до разблокировки; a — статья; q — [вопрос, варианты, индекс верного] */
+const M={
+html:{a:'HTML описывает смысл страницы, а не её внешний вид. Теги header, nav, main, article и footer помогают поисковикам и экранным читалкам понять структуру. Каждая картинка получает alt, каждое поле формы — label. Заголовки h1–h6 идут по порядку, без пропусков. Кнопка — это button, а не div с обработчиком: так работают клавиатура и фокус. Валидная семантика — половина доступности сайта.',q:['Какой тег лучше всего подходит для главной навигации сайта?',['div с классом menu','nav','span'],1]},
+git:{a:'Git хранит историю как цепочку коммитов, а ветка — это просто подвижный указатель на коммит. Новую задачу начинают в отдельной ветке: git switch -c feature/login. Изменения собирают в коммиты, отправляют через push и оформляют pull request. Merge сохраняет историю как есть, rebase переписывает её в прямую линию. Правило: не делайте rebase ветки, которой уже пользуются другие.',q:['Что такое ветка в Git?',['Копия всей папки проекта','Подвижный указатель на коммит','Архив старых версий'],1]},
+css:{y:'OEV8gMkCHXQ',q:['Какое объявление включает CSS Grid?',['display: grid','grid: on','position: grid'],0]},
+js:{y:'DHjqpvDnNGE',q:['Что возвращает fetch()?',['Сразу готовые данные','Promise','Массив'],1]},
+docker:{y:'Gjnup-PuquQ',q:['Что такое Docker-образ?',['Запущенный процесс','Шаблон для создания контейнеров','Виртуальный монитор'],1]},
+tw:{a:'Tailwind даёт готовые утилитарные классы вроде flex, p-4 и text-sm, из которых стиль собирается прямо в разметке. Это убирает придумывание имён и разрастание CSS: в сборку попадает только то, что вы использовали. Дизайн-токены (цвета, отступы, радиусы) живут в одном конфиге. Состояния задаются префиксами hover:, md: и dark:, поэтому адаптивность и тёмная тема не требуют отдельных файлов.',q:['Что делает префикс md: в Tailwind?',['Включает стиль от среднего брейкпоинта','Включает тёмную тему','Отключает класс'],0]},
+react:{y:'Tn6-PIqc4UM',q:['Какой хук хранит локальное состояние компонента?',['useRef','useState','useMemo'],1]},
+ts:{y:'zQnBQ4tB3ZA',q:['Что проверяет TypeScript?',['Типы на этапе компиляции','Скорость кода','Стиль кода'],0]},
+node:{y:'ENrzD9HAZK4',q:['На чём основан Node.js?',['Event loop и неблокирующий ввод-вывод','Только на потоках','На компиляции в .exe'],0]},
+next:{y:'Sklc_fQBmcs',q:['Что даёт серверный рендеринг (SSR)?',['Готовый HTML для быстрого старта и SEO','Отключает React','Хранит данные в cookie'],0]},
+state:{a:'Состояние бывает локальным (форма, открытое меню) и серверным (данные из API). Локальное хранят в useState, общее для многих экранов — в Zustand или Redux Toolkit. Серверное лучше отдать TanStack Query: он кэширует, обновляет и повторяет запросы. Optimistic update меняет интерфейс сразу, а при ошибке сервера откатывает снимок состояния. Так приложение кажется мгновенным.',q:['Что делает optimistic update при ошибке сервера?',['Показывает белый экран','Откатывает интерфейс назад','Повторяет запрос бесконечно'],1]},
+api:{a:'REST описывает ресурсы через URL и методы: GET читает, POST создаёт, PUT и PATCH меняют, DELETE удаляет. Коды ответа несут смысл: 200 — успех, 201 — создано, 400 — ошибка клиента, 401 — нет авторизации, 404 — не найдено. GraphQL, наоборот, даёт один endpoint, и клиент сам запрашивает нужные поля. Выбирайте REST для простых CRUD, GraphQL — когда экранам нужны разные срезы данных.',q:['Какой HTTP-метод обычно создаёт новый ресурс?',['GET','POST','DELETE'],1]},
+ws:{y:'1BfCnjr_Vjg',q:['Чем WebSocket отличается от обычного HTTP-запроса?',['Держит постоянное двустороннее соединение','Работает только в одну сторону','Не требует сервера'],0]},
+perf:{a:'Core Web Vitals измеряют реальный опыт: LCP — скорость появления главного контента, INP — отклик на действия, CLS — прыжки вёрстки. Ускоряют загрузку сжатые изображения в WebP или AVIF, ленивая загрузка, разделение бандла и кэширование. Для длинных списков используют виртуализацию: в DOM лежат только видимые строки. Сначала измеряйте через Lighthouse и вкладку Performance, потом оптимизируйте.',q:['Что измеряет метрика CLS?',['Скорость сервера','Неожиданные сдвиги вёрстки','Размер бандла'],1]},
+test:{a:'Тестовая пирамида: много быстрых unit-тестов, меньше интеграционных, мало сквозных e2e. Vitest проверяет функции, Testing Library — компоненты глазами пользователя (ищем по роли и тексту, а не по классам), Playwright — весь сценарий в браузере. Хороший тест падает, когда ломается поведение, и не падает при рефакторинге. Мокайте только границы системы: сеть и время.',q:['Как Testing Library советует искать элементы?',['По CSS-классам','По роли и тексту, как видит пользователь','По номеру в DOM'],1]},
+ai:{a:'LLM-агент — это модель в цикле: она читает цель, выбирает инструмент (поиск, код, API), получает результат и решает, что делать дальше. RAG добавляет в запрос найденные документы, чтобы модель отвечала по вашим данным, а не по памяти. Память агента бывает краткосрочной (контекст) и долгосрочной (векторная база). Всегда ограничивайте права инструментов и число шагов цикла.',q:['Зачем нужен RAG?',['Чтобы ускорить видеокарту','Чтобы модель отвечала по найденным документам','Чтобы сжимать изображения'],1]}};
 const COL=['#00F0FF','#39FF14','#9B7BD6','#FFB86B','#FF6B9D','#7AA2FF'];
 const USERS=['Алина','Макс','Dev_Kate','Руслан','Neo','Ира','Tim','Sasha','Лёва','Mira'];
 
@@ -149,7 +185,7 @@ function paint(){
   N.forEach(n=>{const s=status(n.id);nodeEls[n.id].setAttribute('class',`node ${s}${n.cat?' '+n.cat:''}`)});
   edgeEls.forEach(({from,to,e})=>e.setAttribute('class','edge'+(learned.has(from)&&learned.has(to)?' on':learned.has(from)&&status(to)==='available'?' ready':'')));
   const xp=[...learned].reduce((s,i)=>s+byId[i].xp,0)+bonus,lv=Math.floor(xp/200)+1;
-  $('#xp').textContent=xp+' XP';$('#lvl').textContent='LVL '+lv;$('#xpbar').style.width=(xp%200)/2+'%';
+  $('#xp').textContent=xp+' XP';$('#lvl').textContent='LVL '+lv;$('#cnt').textContent=learned.size+' / '+N.length;$('#xpbar').style.width=(xp%200)/2+'%';
 }
 
 /* ---------- PAN & ZOOM ---------- */
@@ -188,12 +224,24 @@ let tt;function toast(m,k){const t=$('#toast');t.textContent=m;t.className='glas
 
 /* ---------- МОДАЛКА И OPTIMISTIC UI ---------- */
 const veil=$('#veil');
-function openCard(id){const n=byId[id],s=status(id);
+let tm;
+function openCard(id){const n=byId[id],s=status(id),m=M[id],C=$('#card');clearInterval(tm);
   const miss=n.req.filter(r=>!learned.has(r)).map(r=>byId[r].label);
-  $('#card').innerHTML=`<div class="tag">${s==='learned'?'ИЗУЧЕНО':s==='available'?'ДОСТУПНО':'ЗАБЛОКИРОВАНО'} · +${n.xp} XP</div><h2>${n.label}</h2><p>${n.d}</p>
-  <div class="q">КВЕСТ → ${n.q}${miss.length?`<br>Нужно сначала: ${miss.join(', ')}`:''}</div>
-  <div class="row"><button class="btn" id="cx">Закрыть</button><button class="btn go" id="ok" ${s!=='available'?'disabled':''}>${s==='learned'?'✓ Изучено':'Изучено'}</button></div>`;
-  veil.classList.add('show');$('#cx').onclick=close;$('#ok').onclick=()=>learn(id)}
+  const head=`<div class="tag">${s==='learned'?'ИЗУЧЕНО':s==='available'?'ДОСТУПНО':'ЗАБЛОКИРОВАНО'} · +${n.xp} XP</div><h2>${n.label}</h2>`;
+  veil.classList.add('show');
+  if(s==='locked'){C.innerHTML=head+`<p>${n.d}</p><div class="q">🔒 Сначала изучите: ${miss.join(', ')}</div><div class="row"><button class="btn" id="cx">Закрыть</button></div>`;$('#cx').onclick=close;return}
+  const unlock=()=>{$('#nx').disabled=false;$('#hn').textContent='✓ Материал пройден — можно идти дальше'};
+  C.innerHTML=head+`<p>${n.d}</p>`+(m.y?`<iframe class="vid" src="https://www.youtube-nocookie.com/embed/${m.y}" allow="encrypted-media;picture-in-picture" allowfullscreen></iframe><div class="prog"><i id="pg"></i></div><div class="hn" id="hn"></div>`:`<div class="art" id="art">${m.a}</div><div class="hn" id="hn">Прокрутите текст до самого конца ↓</div>`)+`<div class="row"><button class="btn" id="cx">Закрыть</button><button class="btn go" id="nx" disabled>Далее → тест</button></div>`;
+  $('#cx').onclick=close;$('#nx').onclick=stage2;
+  if(s==='learned')unlock();
+  else if(m.y){const dur=m.d||90;let t=0;$('#hn').innerHTML=`Досмотрите видео: ещё ${dur} с · <a href="https://www.youtube.com/watch?v=${m.y}" target="_blank" rel="noopener">не грузится? открыть на YouTube</a>`;
+    tm=setInterval(()=>{t++;$('#pg').style.width=t/dur*100+'%';if(t>=dur){clearInterval(tm);unlock()}else $('#hn').firstChild.textContent=`Досмотрите видео: ещё ${dur-t} с · `},1000)}
+  else{const a=$('#art'),chk=()=>{if(a.scrollTop+a.clientHeight>=a.scrollHeight-4)unlock()};a.onscroll=chk;chk()}
+  function stage2(){const [qq,opts,ok]=m.q,ord=opts.map((o,i)=>[o,i]).sort(()=>Math.random()-.5);
+    C.innerHTML=head+`<div class="q">ТЕСТ → ${qq}</div>`+ord.map(([o,i])=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+`<div class="hn" id="hn"></div><div class="row"><button class="btn" id="cx">Закрыть</button><button class="btn go" id="ok" disabled>${s==='learned'?'✓ Изучено':'Изучено'}</button></div>`;
+    C.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.i===ok){b.classList.add('good');C.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');$('#hn').textContent='✓ Верно!';if(s!=='learned')$('#ok').disabled=false}
+      else{b.classList.add('bad');b.disabled=true;$('#hn').textContent='Неверно — попробуйте ещё раз'}});
+    $('#cx').onclick=close;$('#ok').onclick=()=>learn(id)}}
 const close=()=>veil.classList.remove('show');
 veil.addEventListener('pointerdown',e=>{if(e.target===veil)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -201,22 +249,12 @@ const fakeServer=()=>new Promise((ok,no)=>setTimeout(()=>Math.random()<.25?no(ne
 async function learn(id){
   if(status(id)!=='available')return;
   learned.add(id);paint();close();burst(id,byId[id].cat==='ai'?'#9B7BD6':'#39FF14');toast('+'+byId[id].xp+' XP · '+byId[id].label,'ok'); // мгновенно
-  try{await fakeServer();save();socket.emit('node:lit',{user:'Вы',node:id})}
+  try{await fakeServer();save()}
   catch(e){learned.delete(id);paint();burst(id,'#ff4d6d');toast('Сервер не ответил — изменение отменено','err')} // откат
 }
 
 /* ---------- REALTIME (эмуляция Socket.io) ---------- */
-const socket={h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f)},emit(e,d){(this.h[e]||[]).forEach(f=>f(d))}};
-// Боевой вариант: const socket=io('wss://api.skillgraph.dev'); socket.on('node:lit',...)
-(function fakeServerPush(){setTimeout(()=>{const u=USERS[Math.random()*USERS.length|0];
-  socket.emit('node:lit',{user:u,node:N[Math.random()*N.length|0].id});fakeServerPush()},500+Math.random()*1400)})();
-const buf=[];socket.on('node:lit',e=>buf.push(e));
-setInterval(()=>{ // троттлинг: максимум 3 события за 600 мс, остальное отбрасываем
-  buf.splice(0,buf.length).slice(-3).forEach(e=>{const ci=USERS.indexOf(e.user)+1,n=byId[e.node];
-    bubble(e.node,e.user,ci);const li=document.createElement('li');
-    li.innerHTML=`<span class="av" style="background:${COL[ci%COL.length]}">${e.user[0].toUpperCase()}</span><span><b>${e.user}</b> качает <span style="color:var(--blue)">${n.label}</span></span>`;
-    const ul=$('#feedlist');ul.prepend(li);while(ul.children.length>4)ul.lastChild.remove()})},600);
-let on=1284;setInterval(()=>{on+=Math.round(Math.random()*6-3);$('#online').textContent='● '+on},2000);$('#online').textContent='● '+on;
+// live-активность удалена; точка подключения Socket.io появится здесь
 
 /* ---------- POMODORO ---------- */
 let mode='focus',left=1500,timer=null;
