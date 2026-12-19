@@ -1,142 +1,119 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SkillGraph — прокачай карьеру как персонажа</title>
-<meta name="claude:search" content="SkillGraph: интерактивное древо навыков для IT-обучения в стиле RPG. Узлы открываются по зависимостям, есть квест-карточки, Pomodoro-таймер и живая лента активности других учеников. Тёмный киберминимализм со стеклянными панелями, похоже на дерево навыков из Path of Exile.">
+<title>SkillGraph — level up your career like an RPG character</title>
+<meta name="claude:search" content="SkillGraph: an interactive skill tree for IT learning in an RPG style. Nodes unlock by dependencies, each has reading or video material and a three-question quiz, plus accounts, fireworks effects, a Pomodoro timer and a 20-question final exam. Dark cyberpunk look with glass panels, similar to the Path of Exile skill tree.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-:root{--bg:#0B0C10;--panel:rgba(22,24,32,.62);--line:rgba(255,255,255,.09);--text:#E6E8EE;--dim:#8A90A0;--blue:#00F0FF;--green:#39FF14;--violet:#9B7BD6;--lock:#3A3F4B;--pink:#FF2E97;color-scheme:dark;
+:root{--bg:#0B0C10;--panel:rgba(22,24,32,.7);--line:rgba(255,255,255,.09);--text:#E6E8EE;--dim:#8A90A0;--blue:#00F0FF;--green:#39FF14;--violet:#9B7BD6;--lock:#3A3F4B;--pink:#FF2E97;color-scheme:dark;
 --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
 body{position:relative;background:radial-gradient(700px 500px at 12% 8%,rgba(255,46,151,.18),transparent 70%),radial-gradient(800px 600px at 92% 88%,rgba(0,240,255,.15),transparent 70%),radial-gradient(600px 400px at 60% 40%,rgba(155,123,214,.12),transparent 70%),linear-gradient(180deg,#0B0C10,#0e0a1a)}
-body::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,240,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);animation:grid 14s linear infinite}
-@keyframes grid{to{background-position:0 48px,48px 0}}
-body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+body::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.06) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
 svg#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 svg#map.drag{cursor:grabbing}
-.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px}
+.glass{background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px rgba(255,46,151,.08)}
 .hud{position:absolute;z-index:5;padding:12px 14px}
 #brand{left:12px;top:calc(12px + env(safe-area-inset-top,0px));width:250px}
 #brand h1{margin:0;font:800 16px var(--sans);letter-spacing:.04em}
-#brand h1 b{color:var(--blue)}
-.xp{margin-top:8px;font:12px var(--mono);color:var(--dim);display:flex;justify-content:space-between}
+#brand h1 b{color:var(--blue);text-shadow:2px 0 var(--pink),-2px 0 rgba(57,255,20,.5)}
+.xp{margin-top:8px;font:12px var(--mono);color:var(--dim);display:flex;justify-content:space-between;align-items:center}
 .bar{height:6px;border-radius:9px;background:#222633;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .5s}
 #pomo{right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:12px;align-items:center}
 #pomo svg{width:56px;height:56px;transform:rotate(-90deg)}
 #pomo .t{font:700 22px var(--mono)}
 #pomo .m{font:11px var(--mono);color:var(--dim);margin-top:2px}
-.btn{font:600 12px var(--mono);color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer;transition:.2s}
+.btn{font:600 12px var(--mono);color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer;transition:border-color .2s,color .2s}
 .btn:hover{border-color:var(--blue);color:var(--blue)}
-#feed{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:290px;max-width:calc(100% - 24px)}
-#feed h3{margin:0 0 8px;font:600 11px var(--mono);color:var(--dim);letter-spacing:.1em;display:flex;justify-content:space-between}
-#feed h3 span{color:var(--green)}
-#feed li{list-style:none;display:flex;gap:8px;align-items:center;font-size:12px;padding:3px 0;animation:in .4s}
-#feed ul{margin:0;padding:0;min-height:96px}
-@keyframes in{from{opacity:0;transform:translateX(-10px)}}
-.av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);color:#0B0C10;flex:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.go{background:var(--green);color:#0B0C10;border-color:var(--green);font-weight:700}
+.go:hover{background:#fff;color:#0B0C10;border-color:#fff}
+.go[disabled]{background:#555;border-color:#555}
 #zoom{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;padding:8px}
 #hint{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:11px var(--mono);color:var(--dim);z-index:4;pointer-events:none;white-space:nowrap}
-@media(max-width:820px){#hint{display:none}#feed{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px));width:220px}#feed li:nth-child(n+4){display:none}#feed ul{min-height:0}#brand{width:200px}#pomo .m{display:none}}
-/* graph */
-.edge{fill:none;stroke:var(--lock);stroke-width:2;opacity:.7;transition:stroke .5s}
-.edge.on{stroke:var(--green);opacity:1;stroke-dasharray:6 8;animation:flow 1.2s linear infinite;filter:drop-shadow(0 0 4px var(--green))}
+@media(max-width:820px){#hint{display:none}#brand{width:200px}#pomo .m{display:none}}
+.edge{fill:none;stroke:var(--lock);stroke-width:2;opacity:.7}
+.edge.on{stroke:var(--green);opacity:1;stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
 .edge.ready{stroke:var(--blue);opacity:.8}
 @keyframes flow{to{stroke-dashoffset:-28}}
 .node{cursor:pointer}
-.node .ring{fill:#10121A;stroke:var(--lock);stroke-width:2.5;transition:stroke .4s,filter .4s}
-.node .core{fill:#161925;stroke:none;transform-box:fill-box;transform-origin:center}
+.node .ring{fill:#10121A;stroke:var(--lock);stroke-width:2.5}
+.node .core{fill:#161925;transform-box:fill-box;transform-origin:center}
 .node text{text-anchor:middle;pointer-events:none}
 .node .ab{font:700 13px var(--mono);fill:var(--dim)}
 .node .lb{font:600 12px var(--sans);fill:var(--dim)}
-.node.available .ring{stroke:var(--blue);filter:drop-shadow(0 0 7px var(--blue))}
+.node.available .ring{stroke:var(--blue);stroke-dasharray:10 6;filter:drop-shadow(0 0 6px var(--blue))}
 .node.available .ab,.node.available .lb{fill:var(--text)}
-.node.learned .ring{stroke:var(--green);filter:drop-shadow(0 0 9px var(--green))}
+.node.learned .ring{stroke:var(--green);filter:drop-shadow(0 0 8px var(--green))}
 .node.learned .core{fill:rgba(57,255,20,.12)}
 .node.learned .ab{fill:var(--green)}.node.learned .lb{fill:var(--text)}
-.node.ai.available .ring{stroke:var(--violet);filter:drop-shadow(0 0 8px var(--violet))}
-.node.ai.learned .ring{stroke:var(--green)}
+.node.ai.available .ring{stroke:var(--violet);filter:drop-shadow(0 0 7px var(--violet))}
 .node.available .core{animation:breathe 2.4s ease-in-out infinite}
 .node:hover .core{animation:breathe 1.1s ease-in-out infinite}
 .node:hover .ring{stroke-width:4}
 .node.locked:hover .core{animation:none}
 @keyframes breathe{50%{transform:scale(1.14)}}
-/* modal */
 #veil{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,6,9,.5);padding:16px}
 #veil.show{display:grid}
-#card{width:min(420px,100%);padding:22px;animation:pop .28s cubic-bezier(.2,1.2,.4,1)}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#card{width:min(440px,100%);max-height:100%;overflow:auto;padding:22px;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
 #card .tag{font:11px var(--mono);letter-spacing:.12em;color:var(--blue)}
 #card h2{margin:6px 0 8px;font:800 24px var(--sans)}
 #card p{color:var(--dim);line-height:1.55;font-size:14px;margin:0 0 12px}
-#card .q{font:12px var(--mono);border:1px dashed var(--line);border-radius:10px;padding:10px;color:var(--text);margin-bottom:14px;line-height:1.6}
+#card .q{font:12px var(--mono);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:14px;line-height:1.6}
 .row{display:flex;gap:8px;justify-content:flex-end}
-.go{background:var(--green);color:#0B0C10;border-color:var(--green);font-weight:700}
-.go:hover{background:#fff;color:#0B0C10;border-color:#fff}
-.go[disabled]{opacity:.35;cursor:not-allowed;background:#555;border-color:#555}
-#toast{position:absolute;z-index:30;left:50%;top:calc(80px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;padding:10px 16px;font:600 13px var(--mono);transition:.3s;pointer-events:none}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.err{border-color:#ff4d6d;color:#ff8aa0}
-#toast.ok{border-color:var(--green);color:var(--green)}
-.glass{box-shadow:0 0 0 1px rgba(0,240,255,.05),0 10px 40px rgba(255,46,151,.08)}
-#brand h1 b{display:inline-block;text-shadow:2px 0 var(--pink),-2px 0 rgba(57,255,20,.5);animation:gl 4s steps(1) infinite}
-@keyframes gl{92%{transform:none}93%{transform:translateX(3px)}95%{transform:translateX(-3px)}96%{transform:none}}
-.node.available .ring{stroke-dasharray:10 6;transform-box:fill-box;transform-origin:center;animation:spin 16s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
-#fw{position:absolute;inset:0;z-index:25;pointer-events:none}
-#auth{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,6,9,.82);backdrop-filter:blur(8px);padding:16px}
-#auth.hide{display:none}
-#acard{width:min(360px,100%);padding:26px}
-#acard h2{margin:0 0 4px;font:800 22px var(--sans)}
-#acard p{margin:0 0 16px;color:var(--dim);font-size:13px}
-.inp{width:100%;margin-bottom:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font:14px var(--mono);outline:none}
-.inp:focus{border-color:var(--blue);box-shadow:0 0 12px rgba(0,240,255,.25)}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs .btn{flex:1}.tabs .on{border-color:var(--pink);color:var(--pink)}
-#aerr{min-height:18px;color:var(--pink);font:12px var(--mono);margin-bottom:8px}
-.ytc{display:none}
-.vid.ytc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 16px;aspect-ratio:auto;text-decoration:none;color:var(--text);background:linear-gradient(135deg,rgba(255,46,151,.28),rgba(0,240,255,.14));border:1px solid var(--pink);transition:.2s}
-.vid.ytc:hover{box-shadow:0 0 24px rgba(255,46,151,.35)}
-.vid.ytc span{font-size:30px;color:var(--pink)}
-.vid.ytc small{color:var(--dim);font:11px var(--mono);text-align:center}
-.art p{margin:0 0 10px}
 .art{max-height:190px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6;margin-bottom:10px;background:rgba(0,0,0,.25)}
-.vid{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
-.prog{height:4px;background:#222633;border-radius:9px;margin:8px 0 4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width 1s linear}
+.art p{margin:0 0 10px;color:var(--text)}
+.yt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;margin-bottom:6px;text-align:center;text-decoration:none;color:var(--text);background:linear-gradient(135deg,rgba(255,46,151,.28),rgba(0,240,255,.14));border:1px solid var(--pink);border-radius:10px}
+.yt span{font-size:28px;color:var(--pink)}.yt small{color:var(--dim);font:11px var(--mono)}
+.prog{height:4px;background:#222633;border-radius:9px;margin:8px 0 4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .6s linear}
 .hn{font:11px var(--mono);color:var(--dim);margin:6px 0 12px;min-height:16px}.hn a{color:var(--blue)}
 .opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;font-size:13px}
 .opt.good{border-color:var(--green);color:var(--green);background:rgba(57,255,20,.1)}
 .opt.bad{border-color:var(--pink);color:var(--pink);animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:absolute;z-index:30;left:50%;top:calc(80px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;padding:10px 16px;font:600 13px var(--mono);transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:#ff4d6d;color:#ff8aa0}#toast.ok{border-color:var(--green);color:var(--green)}
+#fw{position:absolute;inset:0;z-index:25;pointer-events:none}
+#auth{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,6,9,.85);padding:16px}
+#auth.hide{display:none}
+#acard{width:min(360px,100%);padding:26px}
+#acard h2{margin:0 0 4px;font:800 22px var(--sans)}
+#acard p{margin:0 0 16px;color:var(--dim);font-size:13px}
+.inp{width:100%;margin-bottom:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font:14px var(--mono);outline:none}
+.inp:focus{border-color:var(--blue)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs .btn{flex:1}.tabs .on{border-color:var(--pink);color:var(--pink)}
+#aerr{min-height:18px;color:var(--pink);font:12px var(--mono);margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.edge.on,.node .core{animation:none!important}}
 </style>
 </head>
 <body>
-<svg id="map"><defs></defs><g id="vp"><g id="edges"></g><g id="nodes"></g><g id="fx"></g></g></svg>
+<svg id="map"><g id="vp"><g id="edges"></g><g id="nodes"></g><g id="fx"></g></g></svg>
 
 <div class="hud glass" id="brand">
   <h1>SKILL<b>GRAPH</b></h1>
   <div class="xp"><span id="lvl">LVL 1</span><span id="xp">0 XP</span></div>
-  <div class="xp"><span>УЗЛЫ</span><span id="cnt"></span></div>
-  <div class="xp"><span id="who">—</span><button class="btn" id="out" style="padding:2px 8px">Выйти</button></div>
-  <button class="btn go" id="finb" style="width:100%;margin-top:10px" disabled>🏆 Финальный тест</button>
   <div class="bar"><i id="xpbar"></i></div>
+  <div class="xp"><span>NODES</span><span id="cnt"></span></div>
+  <div class="xp"><span id="who">—</span><button class="btn" id="out" style="padding:2px 8px">Log out</button></div>
+  <button class="btn go" id="finb" style="width:100%;margin-top:10px" disabled>🏆 Final exam</button>
 </div>
 
 <div class="hud glass" id="pomo">
   <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#222633" stroke-width="5"/><circle id="pring" cx="28" cy="28" r="22" fill="none" stroke="#00F0FF" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="0"/></svg>
-  <div><div class="t" id="ptime">25:00</div><div class="m" id="pmode">ФОКУС</div></div>
-  <div style="display:flex;flex-direction:column;gap:5px"><button class="btn" id="pgo">СТАРТ</button><button class="btn" id="prs">СБРОС</button></div>
+  <div><div class="t" id="ptime">25:00</div><div class="m" id="pmode">FOCUS</div></div>
+  <div style="display:flex;flex-direction:column;gap:5px"><button class="btn" id="pgo">START</button><button class="btn" id="prs">RESET</button></div>
 </div>
 
-
 <div class="hud glass" id="zoom"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="zfit">⌖</button></div>
-<div id="hint">колесо — зум · перетаскивание — навигация · клик по узлу — квест</div>
+<div id="hint">wheel — zoom · drag — pan · click a node — open lesson</div>
 
 <div id="veil"><div class="glass" id="card"></div></div>
 <div id="toast" class="glass"></div>
@@ -144,101 +121,97 @@ svg#map.drag{cursor:grabbing}
 <div id="auth"><div class="glass" id="acard"></div></div>
 
 <script>
-/* ---------- ДАННЫЕ ---------- */
+/* ---------- DATA ---------- */
 const N=[
- {id:'html',ab:'H5',label:'HTML5',x:100,y:400,req:[],xp:50,d:'Семантика, формы, доступность — фундамент любого фронтенда.',q:'Собери страницу-резюме без единого div.'},
- {id:'git',ab:'GIT',label:'Git',x:100,y:650,req:[],xp:50,d:'Ветки, rebase, pull request — язык командной работы.',q:'Реши конфликт слияния в тренировочном репозитории.'},
- {id:'css',ab:'CSS',label:'CSS3 / Grid',x:310,y:290,req:['html'],xp:80,d:'Flexbox, Grid, переменные и анимации.',q:'Повтори вёрстку карточки с glassmorphism.'},
- {id:'js',ab:'ES6',label:'JavaScript ES6',x:310,y:500,req:['html'],xp:100,d:'Замыкания, промисы, модули, деструктуризация.',q:'Напиши debounce и promise.all с нуля.'},
- {id:'docker',ab:'DKR',label:'Docker / CI',x:310,y:700,req:['git'],xp:90,d:'Контейнеры и пайплайны сборки.',q:'Упакуй приложение в образ до 100 МБ.'},
- {id:'tw',ab:'TW',label:'Tailwind',x:540,y:190,req:['css'],xp:60,d:'Утилитарный CSS и дизайн-токены.',q:'Сделай тёмную тему на переменных.'},
- {id:'react',ab:'HK',label:'React Hooks',x:540,y:390,req:['js','css'],xp:120,d:'useState, useEffect, кастомные хуки и мемоизация.',q:'Напиши хук useDebounce и покрой тестом.'},
- {id:'ts',ab:'TS',label:'TypeScript',x:540,y:560,req:['js'],xp:110,d:'Дженерики, utility types, строгая типизация.',q:'Типизируй API-клиент без any.'},
- {id:'node',ab:'JS',label:'Node.js',x:540,y:710,req:['js'],xp:100,d:'Event loop, потоки, Express/Fastify.',q:'Подними сервер с rate limit.'},
- {id:'next',ab:'NX',label:'Next.js',x:790,y:290,req:['react'],xp:130,d:'SSR, RSC, роутинг, кэширование.',q:'Собери блог со SSG и ISR.'},
- {id:'state',ab:'ST',label:'State Management',x:790,y:440,req:['react'],xp:110,d:'Zustand, Redux Toolkit, серверное состояние.',q:'Реализуй optimistic update с откатом.'},
- {id:'api',ab:'API',label:'REST / GraphQL',x:790,y:600,req:['node','ts'],xp:120,d:'Проектирование API, версионирование, схемы.',q:'Опиши схему на 5 сущностей.'},
- {id:'ws',ab:'WS',label:'WebSockets',x:790,y:740,req:['node'],xp:130,d:'Socket.io, комнаты, троттлинг событий.',q:'Сделай чат с индикатором набора.'},
- {id:'perf',ab:'FPS',label:'Web Performance',x:1040,y:250,req:['next'],xp:140,d:'Core Web Vitals, профилирование, виртуализация.',q:'Ускорь LCP в два раза.'},
- {id:'test',ab:'TST',label:'Testing',x:1040,y:420,req:['react','ts'],xp:120,d:'Vitest, Testing Library, Playwright.',q:'Покрой форму логина e2e-тестом.'},
- {id:'ai',ab:'AI',label:'AI Agents',x:1040,y:640,req:['api','ws'],xp:200,cat:'ai',d:'Tool use, RAG, оркестрация LLM-агентов.',q:'Собери агента с поиском и памятью.'}
+ {id:'html',ab:'H5',label:'HTML5',x:100,y:400,req:[],xp:50,d:'Semantics, forms, accessibility — the foundation of any frontend.'},
+ {id:'git',ab:'GIT',label:'Git',x:100,y:650,req:[],xp:50,d:'Branches, rebase, pull requests — the language of teamwork.'},
+ {id:'css',ab:'CSS',label:'CSS3 / Grid',x:310,y:290,req:['html'],xp:80,d:'Flexbox, Grid, variables and animations.'},
+ {id:'js',ab:'ES6',label:'JavaScript ES6',x:310,y:500,req:['html'],xp:100,d:'Closures, promises, modules, destructuring.'},
+ {id:'docker',ab:'DKR',label:'Docker / CI',x:310,y:700,req:['git'],xp:90,d:'Containers and build pipelines.'},
+ {id:'tw',ab:'TW',label:'Tailwind',x:540,y:190,req:['css'],xp:60,d:'Utility-first CSS and design tokens.'},
+ {id:'react',ab:'HK',label:'React Hooks',x:540,y:390,req:['js','css'],xp:120,d:'useState, useEffect, custom hooks and memoization.'},
+ {id:'ts',ab:'TS',label:'TypeScript',x:540,y:560,req:['js'],xp:110,d:'Generics, utility types, strict typing.'},
+ {id:'node',ab:'JS',label:'Node.js',x:540,y:710,req:['js'],xp:100,d:'Event loop, streams, Express and Fastify.'},
+ {id:'next',ab:'NX',label:'Next.js',x:790,y:290,req:['react'],xp:130,d:'SSR, server components, routing, caching.'},
+ {id:'state',ab:'ST',label:'State Management',x:790,y:440,req:['react'],xp:110,d:'Zustand, Redux Toolkit, server state.'},
+ {id:'api',ab:'API',label:'REST / GraphQL',x:790,y:600,req:['node','ts'],xp:120,d:'API design, versioning, schemas.'},
+ {id:'ws',ab:'WS',label:'WebSockets',x:790,y:740,req:['node'],xp:130,d:'Socket.io, rooms, event throttling.'},
+ {id:'perf',ab:'FPS',label:'Web Performance',x:1040,y:250,req:['next'],xp:140,d:'Core Web Vitals, profiling, virtualization.'},
+ {id:'test',ab:'TST',label:'Testing',x:1040,y:420,req:['react','ts'],xp:120,d:'Vitest, Testing Library, Playwright.'},
+ {id:'ai',ab:'AI',label:'AI Agents',x:1040,y:640,req:['api','ws'],xp:200,cat:'ai',d:'Tool use, RAG, LLM agent orchestration.'}
 ];
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
-/* y — id видео YouTube, d — секунд до разблокировки; a — статья; q — [вопрос, варианты, индекс верного] */
+/* y = YouTube id, a = article, q = [question, CORRECT answer, wrong, wrong] (answers are shuffled) */
 const M={
-html:{a:'HTML описывает смысл страницы, а не её внешний вид. Теги header, nav, main, article и footer помогают поисковикам и экранным читалкам понять структуру. Каждая картинка получает alt, каждое поле формы — label. Заголовки h1–h6 идут по порядку, без пропусков. Кнопка — это button, а не div с обработчиком: так работают клавиатура и фокус. Валидная семантика — половина доступности сайта.',q:['Какой тег лучше всего подходит для главной навигации сайта?',['div с классом menu','nav','span'],1]},
-git:{a:'Git хранит историю как цепочку коммитов, а ветка — это просто подвижный указатель на коммит. Новую задачу начинают в отдельной ветке: git switch -c feature/login. Изменения собирают в коммиты, отправляют через push и оформляют pull request. Merge сохраняет историю как есть, rebase переписывает её в прямую линию. Правило: не делайте rebase ветки, которой уже пользуются другие.',q:['Что такое ветка в Git?',['Копия всей папки проекта','Подвижный указатель на коммит','Архив старых версий'],1]},
-css:{y:'OEV8gMkCHXQ',q:['Какое объявление включает CSS Grid?',['display: grid','grid: on','position: grid'],0]},
-js:{y:'DHjqpvDnNGE',q:['Что возвращает fetch()?',['Сразу готовые данные','Promise','Массив'],1]},
-docker:{y:'Gjnup-PuquQ',q:['Что такое Docker-образ?',['Запущенный процесс','Шаблон для создания контейнеров','Виртуальный монитор'],1]},
-tw:{a:'Tailwind даёт готовые утилитарные классы вроде flex, p-4 и text-sm, из которых стиль собирается прямо в разметке. Это убирает придумывание имён и разрастание CSS: в сборку попадает только то, что вы использовали. Дизайн-токены (цвета, отступы, радиусы) живут в одном конфиге. Состояния задаются префиксами hover:, md: и dark:, поэтому адаптивность и тёмная тема не требуют отдельных файлов.',q:['Что делает префикс md: в Tailwind?',['Включает стиль от среднего брейкпоинта','Включает тёмную тему','Отключает класс'],0]},
-react:{y:'Tn6-PIqc4UM',q:['Какой хук хранит локальное состояние компонента?',['useRef','useState','useMemo'],1]},
-ts:{y:'zQnBQ4tB3ZA',q:['Что проверяет TypeScript?',['Типы на этапе компиляции','Скорость кода','Стиль кода'],0]},
-node:{y:'ENrzD9HAZK4',q:['На чём основан Node.js?',['Event loop и неблокирующий ввод-вывод','Только на потоках','На компиляции в .exe'],0]},
-next:{y:'Sklc_fQBmcs',q:['Что даёт серверный рендеринг (SSR)?',['Готовый HTML для быстрого старта и SEO','Отключает React','Хранит данные в cookie'],0]},
-state:{a:'Состояние бывает локальным (форма, открытое меню) и серверным (данные из API). Локальное хранят в useState, общее для многих экранов — в Zustand или Redux Toolkit. Серверное лучше отдать TanStack Query: он кэширует, обновляет и повторяет запросы. Optimistic update меняет интерфейс сразу, а при ошибке сервера откатывает снимок состояния. Так приложение кажется мгновенным.',q:['Что делает optimistic update при ошибке сервера?',['Показывает белый экран','Откатывает интерфейс назад','Повторяет запрос бесконечно'],1]},
-api:{a:'REST описывает ресурсы через URL и методы: GET читает, POST создаёт, PUT и PATCH меняют, DELETE удаляет. Коды ответа несут смысл: 200 — успех, 201 — создано, 400 — ошибка клиента, 401 — нет авторизации, 404 — не найдено. GraphQL, наоборот, даёт один endpoint, и клиент сам запрашивает нужные поля. Выбирайте REST для простых CRUD, GraphQL — когда экранам нужны разные срезы данных.',q:['Какой HTTP-метод обычно создаёт новый ресурс?',['GET','POST','DELETE'],1]},
-ws:{y:'1BfCnjr_Vjg',q:['Чем WebSocket отличается от обычного HTTP-запроса?',['Держит постоянное двустороннее соединение','Работает только в одну сторону','Не требует сервера'],0]},
-perf:{a:'Core Web Vitals измеряют реальный опыт: LCP — скорость появления главного контента, INP — отклик на действия, CLS — прыжки вёрстки. Ускоряют загрузку сжатые изображения в WebP или AVIF, ленивая загрузка, разделение бандла и кэширование. Для длинных списков используют виртуализацию: в DOM лежат только видимые строки. Сначала измеряйте через Lighthouse и вкладку Performance, потом оптимизируйте.',q:['Что измеряет метрика CLS?',['Скорость сервера','Неожиданные сдвиги вёрстки','Размер бандла'],1]},
-test:{a:'Тестовая пирамида: много быстрых unit-тестов, меньше интеграционных, мало сквозных e2e. Vitest проверяет функции, Testing Library — компоненты глазами пользователя (ищем по роли и тексту, а не по классам), Playwright — весь сценарий в браузере. Хороший тест падает, когда ломается поведение, и не падает при рефакторинге. Мокайте только границы системы: сеть и время.',q:['Как Testing Library советует искать элементы?',['По CSS-классам','По роли и тексту, как видит пользователь','По номеру в DOM'],1]},
-ai:{a:'LLM-агент — это модель в цикле: она читает цель, выбирает инструмент (поиск, код, API), получает результат и решает, что делать дальше. RAG добавляет в запрос найденные документы, чтобы модель отвечала по вашим данным, а не по памяти. Память агента бывает краткосрочной (контекст) и долгосрочной (векторная база). Всегда ограничивайте права инструментов и число шагов цикла.',q:['Зачем нужен RAG?',['Чтобы ускорить видеокарту','Чтобы модель отвечала по найденным документам','Чтобы сжимать изображения'],1]}};
-const X={
-html:{b:'Отдельно про формы: поле с типом email и атрибутом required даёт встроенную валидацию без JavaScript. Тег picture и атрибут srcset позволяют отдать маленькому экрану лёгкую картинку. А meta viewport нужен, чтобы страница вообще адаптировалась на телефоне. Проверяйте разметку валидатором W3C и клавиатурой: если до кнопки нельзя дойти клавишей Tab, значит, разметка составлена неверно.',x:[['Какой атрибут даёт встроенную проверку обязательного поля формы?',['required','mandatory','validate'],0],['Зачем нужен meta viewport?',['Чтобы страница корректно масштабировалась на телефоне','Чтобы ускорить сервер','Чтобы включить тёмную тему'],0]]},
-git:{b:'Полезные команды: git status показывает состояние, git log --oneline — краткую историю, git stash временно прячет незавершённые правки. Если вы ошиблись, git revert создаёт новый коммит, отменяющий старый, а git reset двигает ветку назад и опасен для общей истории. Файл .gitignore не даёт случайно закоммитить node_modules и секреты. Пишите коммиты в повелительном наклонении и по одному смыслу на коммит.',x:[['Какая команда временно убирает незакоммиченные изменения?',['git stash','git clean --all','git hide'],0],['Для чего нужен файл .gitignore?',['Чтобы Git не отслеживал перечисленные файлы','Чтобы ускорить push','Чтобы хранить пароли'],0]]},
-tw:{b:'Для повторяющихся блоков не копируйте длинные цепочки классов: вынесите их в компонент React или директиву @apply. Произвольные значения пишутся в квадратных скобках, например w-[372px]. Плагин typography красиво стилизует статьи, а группировка group-hover позволяет менять дочерний элемент при наведении на родителя.',x:[['Как задать произвольное значение в Tailwind?',['w-[372px]','w=372px','w(372px)'],0],['Что делает префикс hover:?',['Применяет стиль при наведении курсора','Применяет стиль только на мобильных','Скрывает элемент'],0]]},
-state:{b:'Не храните в состоянии то, что можно вычислить из другого состояния: производные значения считайте при рендере или через useMemo. Избегайте проп-дриллинга, когда данные пробрасываются через пять уровней компонентов: для этого есть контекст и сторы. Помните про иммутабельность: состояние не меняют напрямую, а создают новый объект. Тогда React легко замечает изменения, а откат к прошлому снимку, как в optimistic update, становится тривиальным.',x:[['Как правильно изменять объект в состоянии React?',['Создавать новый объект','Менять поле напрямую','Удалять и создавать компонент'],0],['Какой инструмент подходит для кэширования серверных данных?',['TanStack Query','CSS Grid','Prettier'],0]]},
-api:{b:'Хороший API идемпотентен там, где это возможно: повторный PUT или DELETE не должен ломать данные. Списки возвращают с пагинацией (limit и cursor), а не всей таблицей. Версию задают в пути, например /v1/users, чтобы старые клиенты не сломались. Ошибки отдают в едином формате с кодом и сообщением. Авторизацию передают в заголовке Authorization, а не в адресе, потому что адреса попадают в логи.',x:[['Какой код ответа означает «не найдено»?',['404','200','401'],0],['Зачем нужна пагинация?',['Чтобы не отдавать всю таблицу за один запрос','Чтобы шифровать данные','Чтобы ускорить браузер'],0]]},
-perf:{b:'Самый частый виновник медленного LCP — тяжёлая картинка в первом экране: задайте ей размеры и приоритет загрузки. Чтобы снизить CLS, всегда указывайте width и height у изображений и резервируйте место под рекламу и шрифты. Для INP разбивайте долгие задачи JavaScript на части и выносите вычисления в Web Worker. Не забывайте про кэш-заголовки и CDN: повторный визит должен быть почти мгновенным.',x:[['Что помогает снизить CLS?',['Указать width и height у изображений','Добавить больше скриптов','Отключить кэш'],0],['Куда выносят тяжёлые вычисления, чтобы не блокировать интерфейс?',['В Web Worker','В тег style','В атрибут alt'],0]]},
-test:{b:'Структура теста — Arrange, Act, Assert: подготовьте данные, выполните действие, проверьте результат. Название теста должно описывать поведение, а не реализацию: «показывает ошибку при пустом email». Нестабильные тесты, которые иногда падают без причины, хуже отсутствия тестов, поэтому избегайте жёстких таймаутов и ждите появления элементов. Покрытие в 100% не гарантирует качества: важнее проверять критичные сценарии.',x:[['Что означает схема Arrange, Act, Assert?',['Подготовка, действие, проверка','Сборка, деплой, откат','Запрос, ответ, лог'],0],['Какой инструмент запускает e2e-тесты в браузере?',['Playwright','Prettier','Tailwind'],0]]},
-ai:{b:'Главные риски агентов — галлюцинации и опасные действия. Защищайтесь так: проверяйте вывод модели схемой, давайте инструментам минимальные права, требуйте подтверждения человека для необратимых операций и логируйте каждый шаг. Для RAG документы режут на фрагменты, превращают в векторы (эмбеддинги) и ищут ближайшие по смыслу. Качество ответа часто зависит не от модели, а от качества найденных фрагментов.',x:[['Что такое эмбеддинг?',['Числовой вектор, отражающий смысл текста','Тип базы данных','Формат изображения'],0],['Как снизить риск опасных действий агента?',['Дать минимальные права и требовать подтверждение','Убрать логирование','Разрешить всё'],0]]},
-css:{a:'CSS отвечает за внешний вид и раскладку. Flexbox удобен для одномерных рядов и колонок: justify-content выравнивает по главной оси, align-items — по поперечной. Grid строит двумерную сетку: grid-template-columns с repeat(3, 1fr) создаёт три равные колонки. Переменные вроде --accent задаются на :root и переиспользуются через var(). Медиа-запросы делают вёрстку адаптивной, а transition и keyframes добавляют плавные анимации. Специфичность решает, какое правило победит: id сильнее класса, класс сильнее тега. Начинайте с мобильной версии (mobile first) и усложняйте для широких экранов.',x:[['Какое свойство Flexbox выравнивает элементы по главной оси?',['justify-content','align-self','z-index'],0],['Что сильнее по специфичности?',['id-селектор','Селектор тега','Универсальный селектор'],0]]},
-js:{a:'JavaScript выполняется в одном потоке, а асинхронность обеспечивает event loop. Промисы и async/await позволяют писать последовательный код для сетевых запросов. Замыкание — это функция, которая помнит переменные из внешней области видимости, на нём построены счётчики и хуки. Деструктуризация и spread сокращают работу с объектами. Модули ES6 подключаются через import и export. Различайте let и const: const запрещает переназначение переменной, но не изменение объекта внутри. Методы массивов map, filter и reduce заменяют многие циклы.',x:[['Что запрещает const?',['Переназначение переменной','Изменение полей объекта','Вызов функций'],0],['Что обеспечивает асинхронность в JavaScript?',['Event loop','Компилятор C++','Тег script'],0]]},
-react:{a:'React строит интерфейс из компонентов: функций, которые принимают props и возвращают JSX. useState хранит данные между рендерами, useEffect выполняет побочные эффекты вроде запросов и подписок, а массив зависимостей определяет, когда эффект перезапускается. useMemo и useCallback кэшируют значения и функции, но применять их стоит только после измерений. Хуки вызывают только на верхнем уровне компонента или другого хука. Для списков всегда указывайте стабильный key. Повторяющуюся логику выносите в кастомные хуки с префиксом use.',x:[['Где можно вызывать хуки?',['Только на верхнем уровне компонента или хука','Внутри условий и циклов','Только в классах'],0],['Для чего нужен key в списке?',['Чтобы React отслеживал элементы между рендерами','Чтобы шифровать данные','Чтобы стилизовать элемент'],0]]},
-ts:{a:'TypeScript добавляет к JavaScript статические типы, которые проверяются до запуска и исчезают после компиляции. Интерфейсы и type описывают форму объектов, union-типы ограничивают допустимые значения. Дженерики позволяют писать универсальные функции и типы, например массив с произвольным типом элемента. Utility types Partial, Pick и Omit преобразуют существующие типы. Режим strict включает строгие проверки, а тип unknown безопаснее any, потому что требует сужения перед использованием. Типизируйте границы системы: ответы API и пропсы компонентов.',x:[['Когда проверяются типы TypeScript?',['До запуска, при компиляции','Только во время выполнения','Никогда'],0],['Чем unknown безопаснее any?',['Требует проверки типа перед использованием','Работает быстрее','Ничем не отличается'],0]]},
-docker:{a:'Docker упаковывает приложение со всеми зависимостями в контейнер, который одинаково запускается на любой машине. Образ создаётся из Dockerfile: FROM выбирает базу, COPY переносит файлы, RUN выполняет команды при сборке, CMD задаёт команду запуска. Слои кэшируются, поэтому сначала копируйте package.json и ставьте зависимости, а исходники добавляйте позже. Многоэтапная сборка уменьшает итоговый образ. Контейнер отличается от виртуальной машины тем, что использует ядро хоста и стартует за секунды. Данные храните в volumes, иначе они исчезнут вместе с контейнером.',x:[['Какая инструкция Dockerfile задаёт базовый образ?',['FROM','RUN','CMD'],0],['Где хранить данные, чтобы они пережили контейнер?',['В volumes','В слое образа','В переменной окружения'],0]]},
-node:{a:'Node.js запускает JavaScript на сервере поверх движка V8. Благодаря event loop один поток обслуживает тысячи соединений, пока ждёт ввод-вывод. Тяжёлые вычисления блокируют цикл, их выносят в worker threads. Express и Fastify упрощают маршрутизацию: приложение описывает обработчики для путей и методов, а middleware добавляют логирование, авторизацию и разбор тела запроса. Переменные окружения в process.env хранят секреты и настройки. Потоки (streams) позволяют обрабатывать большие файлы по частям, не загружая их целиком в память.',x:[['Что происходит, если в Node.js выполнять тяжёлые вычисления в основном потоке?',['Блокируется event loop','Ускоряется сервер','Ничего'],0],['Где обычно хранят секреты и настройки?',['В переменных окружения','В исходном коде','В файле README'],0]]},
-next:{a:'Next.js — фреймворк над React с маршрутизацией по файлам: папка app/blog с файлом page создаёт адрес /blog. Серверные компоненты выполняются на сервере и не отправляют лишний JavaScript клиенту. Есть несколько режимов рендеринга: SSG генерирует страницы при сборке, SSR — на каждый запрос, ISR обновляет статические страницы по расписанию. Компонент Image оптимизирует картинки, а Route Handlers позволяют писать API рядом с фронтендом. Кэширование и ревалидация — главная сложность: заранее решите, какие данные могут устареть. Директиву use client добавляйте только там, где нужна интерактивность.',x:[['Что создаёт папка app/blog с файлом page?',['Маршрут /blog','Базу данных','Стили'],0],['Что делает ISR?',['Обновляет статические страницы по расписанию','Отключает кэш','Рендерит только в браузере'],0]]},
-ws:{a:'HTTP построен на модели запрос и ответ: сервер сам не может написать клиенту первым. WebSocket после «рукопожатия» оставляет открытое соединение, по которому обе стороны отправляют сообщения в любой момент. Так работают чаты, онлайн-игры и живые дашборды. Библиотека Socket.io добавляет комнаты, события и автоматическое переподключение. Следите за нагрузкой: ограничивайте частоту сообщений (throttle), группируйте обновления и отправляйте только изменения. Не забывайте про авторизацию соединения и heartbeat, чтобы вовремя закрывать мёртвые подключения. Для односторонних уведомлений иногда хватает Server-Sent Events.',x:[['Какую возможность даёт WebSocket?',['Сервер сам отправляет данные клиенту','Только загрузку картинок','Отключение HTTPS'],0],['Зачем ограничивать частоту сообщений?',['Чтобы не перегрузить сервер и сеть','Чтобы изменить цвет интерфейса','Чтобы ускорить Git'],0]]}};
-Object.keys(X).forEach(k=>{const e=X[k],m=M[k];m.a=(e.a||m.a)+(e.b?'</p><p>'+e.b:'');m.qs=[m.q,...e.x]});
-const COL=['#00F0FF','#39FF14','#9B7BD6','#FFB86B','#FF6B9D','#7AA2FF'];
-const USERS=['Алина','Макс','Dev_Kate','Руслан','Neo','Ира','Tim','Sasha','Лёва','Mira'];
+html:{a:'HTML describes the meaning of a page, not its looks. Tags like header, nav, main, article and footer let search engines and screen readers understand the structure. Every image gets an alt text and every form field gets a label. Headings h1 to h6 go in order without skipping levels. A button must be a real button element, not a div with a click handler, so the keyboard and focus work.</p><p>Forms get built-in validation from attributes such as required and type=email, with no JavaScript. The picture tag and srcset serve lighter images to small screens, and the viewport meta tag makes pages scale properly on phones. Check your markup with the W3C validator and with the Tab key.',
+ q:[['Which tag best fits the main navigation of a site?','nav','div class menu','span'],['Which attribute gives a form field built-in required validation?','required','mandatory','validate'],['Why does a page need the viewport meta tag?','So it scales correctly on phones','To speed up the server','To enable dark mode']]},
+git:{a:'Git stores history as a chain of commits, and a branch is just a movable pointer to a commit. Start every task in its own branch, for example git switch -c feature/login. Group changes into commits, send them with push and open a pull request. Merge keeps history as it happened, rebase rewrites it into a straight line, so never rebase a branch others already use.</p><p>Useful commands: git status shows the state, git log --oneline shows short history, git stash hides unfinished work. To undo, git revert adds a new commit that cancels an old one, while git reset moves the branch back and is dangerous for shared history. A gitignore file keeps node_modules and secrets out of the repository.',
+ q:[['What is a branch in Git?','A movable pointer to a commit','A copy of the whole project folder','An archive of old versions'],['Which command temporarily shelves uncommitted changes?','git stash','git clean --all','git hide'],['What is the .gitignore file for?','To stop Git from tracking listed files','To speed up push','To store passwords']]},
+css:{y:'OEV8gMkCHXQ',a:'CSS controls looks and layout. Flexbox suits one-dimensional rows and columns: justify-content aligns along the main axis and align-items along the cross axis. Grid builds a two-dimensional layout; grid-template-columns with repeat(3, 1fr) makes three equal columns. Variables such as --accent are declared on :root and reused with var().</p><p>Media queries make layouts responsive, while transition and keyframes add smooth animation. Specificity decides which rule wins: an id beats a class and a class beats a tag. Start mobile first and add complexity for wide screens.',
+ q:[['Which Flexbox property aligns items along the main axis?','justify-content','align-self','z-index'],['Which selector has the highest specificity?','An id selector','A tag selector','The universal selector'],['Which declaration turns on CSS Grid?','display: grid','grid: on','position: grid']]},
+js:{y:'DHjqpvDnNGE',a:'JavaScript runs on a single thread, and the event loop makes asynchronous work possible. Promises and async await let you write sequential-looking code for network requests. A closure is a function that remembers variables from its outer scope; counters and hooks are built on it.</p><p>Destructuring and spread shorten work with objects and arrays. ES modules are loaded with import and export. Know the difference between let and const: const forbids reassigning the variable, but not changing the object inside it. Array methods map, filter and reduce replace many loops.',
+ q:[['What does const forbid?','Reassigning the variable','Changing object fields','Calling functions'],['What makes asynchronous code possible in JavaScript?','The event loop','A C++ compiler','The script tag'],['What does fetch return?','A Promise','The data immediately','An array']]},
+docker:{y:'Gjnup-PuquQ',a:'Docker packs an app with all its dependencies into a container that runs the same everywhere. An image is built from a Dockerfile: FROM picks the base, COPY adds files, RUN executes commands at build time and CMD sets the start command.</p><p>Layers are cached, so copy package.json and install dependencies first and add source code later. Multi-stage builds shrink the final image. A container differs from a virtual machine because it shares the host kernel and starts in seconds. Keep data in volumes, otherwise it disappears together with the container.',
+ q:[['Which Dockerfile instruction sets the base image?','FROM','RUN','CMD'],['Where should data live to survive a container?','In volumes','In the image layer','In an environment variable'],['What is a Docker image?','A template for creating containers','A running process','A virtual monitor']]},
+tw:{a:'Tailwind gives you ready-made utility classes such as flex, p-4 and text-sm, so styles are assembled right in the markup. This removes the need to invent class names and keeps CSS small, because only the classes you actually use end up in the build. Design tokens like colors, spacing and radii live in one config file.</p><p>States are expressed with prefixes: hover:, md: and dark: handle hover, breakpoints and dark mode without extra files. Arbitrary values go in square brackets, for example w-[372px]. For repeating blocks do not copy long class chains: extract a component or use the apply directive.',
+ q:[['What does the md: prefix do in Tailwind?','Applies a style from the medium breakpoint up','Enables dark mode','Disables a class'],['How do you set an arbitrary value in Tailwind?','w-[372px]','w=372px','w(372px)'],['What does the hover: prefix do?','Applies a style on mouse hover','Applies a style on mobile only','Hides the element']]},
+react:{y:'Tn6-PIqc4UM',a:'React builds interfaces from components: functions that take props and return JSX. useState keeps data between renders, useEffect runs side effects such as requests and subscriptions, and its dependency array decides when the effect reruns. useMemo and useCallback cache values and functions, but use them only after measuring.</p><p>Hooks must be called at the top level of a component or another hook, never inside conditions or loops. Lists need a stable key so React can track items between renders. Move repeated logic into custom hooks whose names start with use.',
+ q:[['Where can you call hooks?','At the top level of a component or hook','Inside conditions and loops','Only in classes'],['Why does a list need a key?','So React can track items between renders','To encrypt data','To style the element'],['Which hook stores local component state?','useState','useRef','useMemo']]},
+ts:{y:'zQnBQ4tB3ZA',a:'TypeScript adds static types to JavaScript. They are checked before the code runs and disappear after compilation. Interfaces and type aliases describe the shape of objects, and union types restrict allowed values. Generics let you write reusable functions and types, for example an array with a type parameter for its items.</p><p>Utility types such as Partial, Pick and Omit transform existing types. Strict mode turns on tougher checks, and unknown is safer than any because it forces you to narrow the type before use. Type the boundaries of your system first: API responses and component props.',
+ q:[['When does TypeScript check types?','Before running, at compile time','Only at runtime','Never'],['Why is unknown safer than any?','It requires a type check before use','It runs faster','There is no difference'],['What do utility types like Partial and Pick do?','Transform existing types','Speed up the build','Format code']]},
+node:{y:'ENrzD9HAZK4',a:'Node.js runs JavaScript on the server on top of the V8 engine. Thanks to the event loop a single thread serves thousands of connections while waiting for input and output. Heavy computation blocks the loop, so move it to worker threads.</p><p>Express and Fastify simplify routing: handlers are registered for paths and methods, and middleware adds logging, authorization and body parsing. Environment variables in process.env hold secrets and settings. Streams let you process large files piece by piece without loading them fully into memory.',
+ q:[['What happens if you run heavy computation on the main Node thread?','The event loop gets blocked','The server speeds up','Nothing'],['Where are secrets and settings usually stored?','In environment variables','In source code','In the README'],['What is Node.js built around?','The event loop and non-blocking I/O','Only multithreading','Compiling to an exe']]},
+next:{y:'Sklc_fQBmcs',a:'Next.js is a framework on top of React with file-based routing: the folder app/blog with a page file creates the address /blog. Server components run on the server and send less JavaScript to the client. There are several rendering modes: SSG builds pages at build time, SSR renders on every request, and ISR refreshes static pages on a schedule.</p><p>The Image component optimizes pictures, and route handlers let you write an API next to the frontend. Caching and revalidation are the hard part, so decide upfront which data may go stale. Add the use client directive only where interactivity is needed.',
+ q:[['What does the folder app/blog with a page file create?','The route /blog','A database','Styles'],['What does ISR do?','Refreshes static pages on a schedule','Disables caching','Renders only in the browser'],['What does server-side rendering give you?','Ready HTML for fast start and SEO','It removes React','It stores data in cookies']]},
+state:{a:'State is either local, like a form or an open menu, or server state, which is data from an API. Keep local state in useState, and state shared across screens in Zustand or Redux Toolkit. Server state is best handled by TanStack Query, which caches, refreshes and retries requests. Never store what you can compute from other state: derive it during render or with useMemo.</p><p>Avoid prop drilling by using context or a store. Treat state as immutable: never edit an object in place, create a new one. Then React notices changes easily, and an optimistic update becomes simple: change the interface at once, and if the server fails, roll back to the saved snapshot.',
+ q:[['What does an optimistic update do when the server fails?','Rolls the interface back','Shows a blank screen','Retries forever'],['How should you change an object stored in React state?','Create a new object','Edit a field in place','Delete and recreate the component'],['Which tool suits caching server data?','TanStack Query','CSS Grid','Prettier']]},
+api:{a:'REST describes resources through URLs and methods: GET reads, POST creates, PUT and PATCH update, DELETE removes. Status codes carry meaning: 200 success, 201 created, 400 client error, 401 not authorized, 404 not found. GraphQL instead exposes one endpoint, and the client asks for exactly the fields it needs. Choose REST for simple CRUD and GraphQL when screens need different slices of data.</p><p>A good API is idempotent where possible, so repeating a PUT or DELETE does not break data. Lists are paginated with limit and cursor rather than returning a whole table. Put the version in the path, like /v1/users, and send credentials in the Authorization header, never in the URL, because URLs end up in logs.',
+ q:[['Which HTTP method usually creates a new resource?','POST','GET','DELETE'],['What does status code 404 mean?','Not found','Success','Not authorized'],['Why paginate list endpoints?','To avoid returning a whole table at once','To encrypt data','To speed up the browser']]},
+ws:{y:'1BfCnjr_Vjg',a:'HTTP is built on request and response: the server cannot write to the client first. After a handshake, a WebSocket keeps one connection open so both sides can send messages at any moment. This powers chats, online games and live dashboards. The Socket.io library adds rooms, named events and automatic reconnection.</p><p>Watch the load: throttle message rates, batch updates and send only changes. Authorize the connection and use heartbeats so dead connections get closed. For one-way notifications, Server-Sent Events are sometimes enough.',
+ q:[['What does a WebSocket allow?','The server to push data to the client','Only image loading','Turning off HTTPS'],['Why limit message frequency?','To avoid overloading server and network','To change interface colors','To speed up Git'],['How does WebSocket differ from a normal HTTP request?','It keeps a persistent two-way connection','It works in one direction only','It needs no server']]},
+perf:{a:'Core Web Vitals measure real user experience: LCP is how fast the main content appears, INP is how quickly the page reacts to input, and CLS is how much the layout jumps. The usual cause of slow LCP is a heavy hero image, so size it properly, compress it to WebP or AVIF and give it loading priority. To reduce CLS, always set width and height on images and reserve space for ads and fonts.</p><p>For INP, split long JavaScript tasks and move heavy work into a Web Worker. Long lists need virtualization, where only visible rows exist in the DOM. Use caching headers and a CDN so repeat visits are almost instant. Always measure first with Lighthouse and the Performance panel, then optimize.',
+ q:[['What does the CLS metric measure?','Unexpected layout shifts','Server speed','Bundle size'],['What helps reduce CLS?','Setting width and height on images','Adding more scripts','Disabling cache'],['Where do you move heavy computation to keep the UI responsive?','A Web Worker','A style tag','The alt attribute']]},
+test:{a:'The testing pyramid says: many fast unit tests, fewer integration tests, and a handful of end-to-end tests. Vitest checks functions, Testing Library checks components the way a user sees them by finding elements by role and text instead of class names, and Playwright runs a full scenario in a real browser.</p><p>Structure each test as Arrange, Act, Assert: prepare data, perform the action, check the result. Name tests after behavior, such as shows an error when the email is empty. Flaky tests that fail at random are worse than no tests, so avoid hard timeouts and wait for elements to appear. Mock only the edges of your system, such as network and time. One hundred percent coverage does not guarantee quality; cover critical flows first.',
+ q:[['How does Testing Library recommend finding elements?','By role and text, like a user','By CSS class','By position in the DOM'],['What does Arrange, Act, Assert mean?','Prepare, perform, verify','Build, deploy, roll back','Request, response, log'],['Which tool runs end-to-end tests in a browser?','Playwright','Prettier','Tailwind']]},
+ai:{a:'An LLM agent is a model running in a loop: it reads a goal, picks a tool such as search, code or an API, receives the result and decides what to do next. RAG adds retrieved documents to the prompt so the model answers from your data instead of from memory. Documents are cut into chunks and turned into embeddings, which are numeric vectors that capture meaning, and the closest chunks are found by similarity.</p><p>Agent memory can be short term, which is the context window, or long term, which is a vector database. The main risks are hallucinations and unsafe actions. Validate model output against a schema, give tools minimal permissions, require human approval for irreversible steps, limit the number of loop iterations and log every step.',
+ q:[['Why is RAG used?','So the model answers from retrieved documents','To speed up the GPU','To compress images'],['What is an embedding?','A numeric vector that captures meaning','A database type','An image format'],['How do you reduce the risk of unsafe agent actions?','Minimal permissions plus human approval','Remove logging','Allow everything']]}
+};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 
-/* ---------- СОСТОЯНИЕ ---------- */
-let learned=new Set(),bonus=0;
-let user=null,fin=0;const LS={g:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- STATE ---------- */
+let learned=new Set(),bonus=0,user=null,fin=0,gen=0;
+const LS={g:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const save=()=>{if(user)LS.s('sg.d.'+user,{l:[...learned],b:bonus,f:fin})};
 const status=id=>learned.has(id)?'learned':byId[id].req.every(r=>learned.has(r))?'available':'locked';
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 
-/* ---------- РЕНДЕР ГРАФА ---------- */
+/* ---------- GRAPH ---------- */
 const svg=$('#map'),vp=$('#vp'),gE=$('#edges'),gN=$('#nodes'),gF=$('#fx');
 const edgeEls=[],nodeEls={};
 N.forEach(n=>n.req.forEach(r=>{const a=byId[r],mx=(a.x+n.x)/2;
   edgeEls.push({from:r,to:n.id,e:el('path',{class:'edge',d:`M${a.x} ${a.y}C${mx} ${a.y} ${mx} ${n.y} ${n.x} ${n.y}`},gE)})}));
 N.forEach(n=>{const g=el('g',{class:'node',transform:`translate(${n.x} ${n.y})`,'data-id':n.id},gN);
   el('circle',{class:'ring',r:34},g);el('circle',{class:'core',r:26},g);
-  const a=el('text',{class:'ab',y:5},g);a.textContent=n.ab;
-  const l=el('text',{class:'lb',y:56},g);l.textContent=n.label;nodeEls[n.id]=g});
+  el('text',{class:'ab',y:5},g).textContent=n.ab;el('text',{class:'lb',y:56},g).textContent=n.label;nodeEls[n.id]=g});
 function paint(){
-  N.forEach(n=>{const s=status(n.id);nodeEls[n.id].setAttribute('class',`node ${s}${n.cat?' '+n.cat:''}`)});
+  N.forEach(n=>nodeEls[n.id].setAttribute('class',`node ${status(n.id)}${n.cat?' '+n.cat:''}`));
   edgeEls.forEach(({from,to,e})=>e.setAttribute('class','edge'+(learned.has(from)&&learned.has(to)?' on':learned.has(from)&&status(to)==='available'?' ready':'')));
   const xp=[...learned].reduce((s,i)=>s+byId[i].xp,0)+bonus,lv=Math.floor(xp/200)+1;
-  $('#xp').textContent=xp+' XP';$('#lvl').textContent='LVL '+lv;$('#cnt').textContent=learned.size+' / '+N.length;$('#finb').disabled=learned.size<N.length;$('#finb').textContent=fin?'🏆 Мастер · пересдать':'🏆 Финальный тест';$('#xpbar').style.width=(xp%200)/2+'%';
+  $('#xp').textContent=xp+' XP';$('#lvl').textContent='LVL '+lv;$('#xpbar').style.width=(xp%200)/2+'%';
+  $('#cnt').textContent=learned.size+' / '+N.length;$('#finb').disabled=learned.size<N.length;$('#finb').textContent=fin?'🏆 Master · retake exam':'🏆 Final exam';
 }
 
 /* ---------- PAN & ZOOM ---------- */
-let V={x:0,y:0,k:1};
-const applyV=()=>vp.setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);
+let V={x:0,y:0,k:1},vr=0;
+const applyV=()=>{if(vr)return;vr=requestAnimationFrame(()=>{vr=0;vp.setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`)})};
 function zoomAt(f,cx,cy){const k=Math.min(2.5,Math.max(.25,V.k*f)),r=k/V.k;V.x=cx-(cx-V.x)*r;V.y=cy-(cy-V.y)*r;V.k=k;applyV()}
 function fit(){const w=innerWidth,h=innerHeight,k=Math.min(w/1250,h/880)*.95;V={k,x:(w-1160*k)/2-20*k,y:(h-800*k)/2+30*k};applyV()}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
-const ptrs=new Map();let down=null,moved=0,pinch=0;
-svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  down={n:e.target.closest('.node'),x:e.clientX,y:e.clientY};moved=0;svg.classList.add('drag')});
+const ptrs=new Map();let down=null,moved=0;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});down={n:e.target.closest('.node')};moved=0;svg.classList.add('drag')});
 svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;
-    const d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0)zoomAt(d1/d0,(a.x+b.x)/2,(a.y+b.y)/2);moved=99;return}
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0)zoomAt(d1/d0,(a.x+b.x)/2,(a.y+b.y)/2);moved=99;return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);V.x+=dx;V.y+=dy;applyV()});
 const up=e=>{ptrs.delete(e.pointerId);svg.classList.remove('drag');
   if(e.type==='pointerup'&&down&&down.n&&moved<6&&!ptrs.size)openCard(down.n.dataset.id);if(!ptrs.size)down=null};
@@ -247,98 +220,92 @@ $('#zin').onclick=()=>zoomAt(1.3,innerWidth/2,innerHeight/2);
 $('#zout').onclick=()=>zoomAt(1/1.3,innerWidth/2,innerHeight/2);
 $('#zfit').onclick=fit;addEventListener('resize',fit);
 
-/* ---------- ЭФФЕКТЫ ---------- */
+/* ---------- EFFECTS ---------- */
 function burst(id,color='#39FF14'){const n=byId[id];
   const ring=el('circle',{cx:n.x,cy:n.y,r:34,fill:'none',stroke:color,'stroke-width':3,style:'transform-box:fill-box;transform-origin:center'},gF);
   ring.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(3.4)',opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>ring.remove();
-  for(let i=0;i<22;i++){const a=Math.random()*6.28,d=50+Math.random()*80,c=el('circle',{cx:n.x,cy:n.y,r:1.5+Math.random()*2.5,fill:i%3?color:'#00F0FF'},gF);
+  for(let i=0;i<18;i++){const a=Math.random()*6.28,d=50+Math.random()*80,c=el('circle',{cx:n.x,cy:n.y,r:1.5+Math.random()*2.5,fill:i%3?color:'#00F0FF'},gF);
     c.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:600+Math.random()*500,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>c.remove()}}
-function bubble(id,user,ci){const n=byId[id],g=el('g',{},gF);
-  el('circle',{cx:n.x,cy:n.y-46,r:11,fill:COL[ci%COL.length]},g);
-  const t=el('text',{x:n.x,y:n.y-42,'text-anchor':'middle',style:'font:700 11px JetBrains Mono,monospace;fill:#0B0C10'},g);t.textContent=user[0].toUpperCase();
-  g.animate([{transform:'translateY(8px)',opacity:0},{transform:'translateY(0)',opacity:1,offset:.15},{transform:'translateY(-12px)',opacity:0}],{duration:2600}).onfinish=()=>g.remove();
-  const r=el('circle',{cx:n.x,cy:n.y,r:34,fill:'none',stroke:COL[ci%COL.length],'stroke-width':2,style:'transform-box:fill-box;transform-origin:center'},gF);
-  r.animate([{transform:'scale(1)',opacity:.8},{transform:'scale(2)',opacity:0}],{duration:1200}).onfinish=()=>r.remove()}
+const cv=$('#fw'),cx=cv.getContext('2d');let P=[],raf=0;
+const sizeC=()=>{cv.width=innerWidth;cv.height=innerHeight};sizeC();addEventListener('resize',sizeC);
+function boom(x,y,n=60){const c=['#00F0FF','#39FF14','#FF2E97','#9B7BD6','#FFD166'];for(let i=0;i<n&&P.length<600;i++){const a=Math.random()*6.283,v=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:c[i%5],r:1.5+Math.random()*2})}if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l>0);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.985;p.l-=.016;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()});raf=P.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+const salute=(x,y)=>[0,180,360].forEach((d,i)=>setTimeout(()=>boom(x+(i-1)*70,y-(i%2)*60,60),d));
 let tt;function toast(m,k){const t=$('#toast');t.textContent=m;t.className='glass show '+(k||'');clearTimeout(tt);tt=setTimeout(()=>t.className='glass',2600)}
 
-/* ---------- МОДАЛКА И OPTIMISTIC UI ---------- */
-const veil=$('#veil');
-let tm;
-function openCard(id){const n=byId[id],s=status(id),m=M[id],C=$('#card');clearInterval(tm);
-  const miss=n.req.filter(r=>!learned.has(r)).map(r=>byId[r].label);
-  const head=`<div class="tag">${s==='learned'?'ИЗУЧЕНО':s==='available'?'ДОСТУПНО':'ЗАБЛОКИРОВАНО'} · +${n.xp} XP</div><h2>${n.label}</h2>`;
-  veil.classList.add('show');
-  if(s==='locked'){C.innerHTML=head+`<p>${n.d}</p><div class="q">🔒 Сначала изучите: ${miss.join(', ')}</div><div class="row"><button class="btn" id="cx">Закрыть</button></div>`;$('#cx').onclick=close;return}
-  const unlock=()=>{if($('#nx'))$('#nx').disabled=false;$('#hn').textContent='✓ Материал пройден — можно идти дальше'};
-  C.innerHTML=head+`<p>${n.d}</p>`+(m.y?`<a class="vid ytc" id="yt" href="https://www.youtube.com/watch?v=${m.y}" target="_blank" rel="noopener"><span>▶</span><b>Смотреть видео на YouTube</b><small>откроется в новой вкладке · после нажатия запустится таймер, вернитесь сюда после просмотра</small></a><div class="prog"><i id="pg"></i></div><div class="hn" id="vh"></div>`:'')+`<div class="art" id="art"><p>${m.a}</p></div><div class="hn" id="hn">Дочитайте текст до конца${m.y?' или досмотрите видео':''} ↓</div>`+`<div class="row"><button class="btn" id="cx">Закрыть</button>${s==='learned'?'':'<button class="btn go" id="nx" disabled>Далее → тест</button>'}</div>`;
-  $('#cx').onclick=close;if($('#nx'))$('#nx').onclick=()=>stage2();
-  if(s==='learned')unlock();
-  if(m.y&&s!=='learned'){const dur=m.d||90;let t=0,on=0;$('#yt').onclick=()=>{on=1};$('#vh').innerHTML=`Нажмите «Смотреть»: таймер ${dur} с · <a href="https://www.youtube.com/watch?v=${m.y}" target="_blank" rel="noopener">не грузится? открыть на YouTube</a>`;
-    tm=setInterval(()=>{if(!on)return;t++;$('#pg').style.width=t/dur*100+'%';if(t>=dur){clearInterval(tm);unlock()}else $('#vh').firstChild.textContent=`Видео: ещё ${dur-t} с · `},1000)}
-  {const a=$('#art'),chk=()=>{if(a.scrollTop+a.clientHeight>=a.scrollHeight-4)unlock()};a.onscroll=chk;chk()}
-  function stage2(k=0){const Q=m.qs,[qq,opts,ok]=Q[k],ord=opts.map((o,i)=>[o,i]).sort(()=>Math.random()-.5);
-    C.innerHTML=head+`<div class="q">ТЕСТ ${k+1}/${Q.length} → ${qq}</div>`+ord.map(([o,i])=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+`<div class="hn" id="hn"></div><div class="row"><button class="btn" id="cx">Закрыть</button><button class="btn go" id="ok" disabled>${s==='learned'?'✓ Изучено':'Изучено'}</button></div>`;
-    C.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.i===ok){b.classList.add('good');C.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');if(k<Q.length-1){$('#hn').textContent='✓ Верно! Следующий вопрос…';setTimeout(()=>stage2(k+1),900)}else{$('#hn').textContent='✓ Тест пройден!';if(s!=='learned')$('#ok').disabled=false}}
-      else{b.classList.add('bad');b.disabled=true;$('#hn').textContent='Неверно — попробуйте ещё раз'}});
-    $('#cx').onclick=close;$('#ok').onclick=()=>learn(id)}}
-const close=()=>veil.classList.remove('show');
+/* ---------- LESSON MODAL ---------- */
+const veil=$('#veil');let tm;
+const close=()=>{gen++;clearInterval(tm);veil.classList.remove('show')};
 veil.addEventListener('pointerdown',e=>{if(e.target===veil)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const fakeServer=()=>new Promise((ok,no)=>setTimeout(()=>Math.random()<.25?no(new Error('500')):ok(),800)); // замените на fetch('/api/learn')
-async function learn(id){
-  if(status(id)!=='available')return;
-  learned.add(id);paint();close();burst(id,byId[id].cat==='ai'?'#9B7BD6':'#39FF14');salute(V.x+byId[id].x*V.k,V.y+byId[id].y*V.k);toast('+'+byId[id].xp+' XP · '+byId[id].label,'ok'); // мгновенно
-  try{await fakeServer();save()}
-  catch(e){learned.delete(id);paint();burst(id,'#ff4d6d');toast('Сервер не ответил — изменение отменено','err')} // откат
-}
+function quiz(C,head,Q,k,s,id,onDone){const my=gen,[qq,ok,...bad]=Q[k],ord=shuf([ok,...bad].map((o,i)=>[o,i]));
+  C.innerHTML=head+`<div class="q">QUIZ ${k+1}/${Q.length} → ${qq}</div>`+ord.map(([o,i])=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+`<div class="hn" id="hn"></div><div class="row"><button class="btn" id="cx">Close</button><button class="btn go" id="ok" disabled>Mark as learned</button></div>`;
+  $('#cx').onclick=close;$('#ok').onclick=()=>learn(id);
+  C.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(my!==gen)return;
+    if(+b.dataset.i===0){b.classList.add('good');C.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');
+      if(k<Q.length-1){$('#hn').textContent='✓ Correct! Next question…';setTimeout(()=>{if(my===gen)quiz(C,head,Q,k+1,s,id)},800)}
+      else{$('#hn').textContent='✓ Quiz passed!';$('#ok').disabled=false}}
+    else{b.classList.add('bad');b.disabled=true;$('#hn').textContent='Not quite — try again'}})}
+function openCard(id){const n=byId[id],s=status(id),m=M[id],C=$('#card');close();const my=gen;
+  const miss=n.req.filter(r=>!learned.has(r)).map(r=>byId[r].label);
+  const head=`<div class="tag">${s==='learned'?'LEARNED':s==='available'?'AVAILABLE':'LOCKED'} · +${n.xp} XP</div><h2>${n.label}</h2>`;
+  veil.classList.add('show');
+  if(s==='locked'){C.innerHTML=head+`<p>${n.d}</p><div class="q">🔒 Learn first: ${miss.join(', ')}</div><div class="row"><button class="btn" id="cx">Close</button></div>`;$('#cx').onclick=close;return}
+  const rev=s==='learned';
+  C.innerHTML=head+`<p>${n.d}</p>`+(m.y?`<a class="yt" id="yt" href="https://www.youtube.com/watch?v=${m.y}" target="_blank" rel="noopener"><span>▶</span><b>Watch the video on YouTube</b><small>opens in a new tab${rev?'':' · a 90 s timer starts when you click'}</small></a>${rev?'':'<div class="prog"><i id="pg"></i></div><div class="hn" id="vh"></div>'}`:'')+`<div class="art" id="art"><p>${m.a}</p></div><div class="hn" id="hn">${rev?'Review mode: the quiz is already completed.':'Read to the end'+(m.y?' or watch the video':'')+' ↓'}</div><div class="row"><button class="btn" id="cx">Close</button>${rev?'':'<button class="btn go" id="nx" disabled>Next → quiz</button>'}</div>`;
+  $('#cx').onclick=close;if(rev)return;
+  const unlock=()=>{const b=$('#nx');if(b){b.disabled=false;$('#hn').textContent='✓ Material completed — you can continue'}};
+  $('#nx').onclick=()=>quiz(C,head,m.q,0,s,id);
+  const a=$('#art'),chk=()=>{if(a.scrollTop+a.clientHeight>=a.scrollHeight-4)unlock()};a.onscroll=chk;chk();
+  if(m.y){let t=0,on=0;const dur=90;$('#yt').onclick=()=>{on=1};$('#vh').textContent=`Click the card to start the ${dur} s timer`;
+    tm=setInterval(()=>{if(my!==gen||!on)return;t++;$('#pg').style.width=t/dur*100+'%';if(t>=dur){clearInterval(tm);unlock()}else $('#vh').textContent=`Video: ${dur-t} s left`},1000)}}
 
-/* ---------- REALTIME (эмуляция Socket.io) ---------- */
-// live-активность удалена; точка подключения Socket.io появится здесь
+/* ---------- OPTIMISTIC UI ---------- */
+const api={learn:id=>Promise.resolve()}; // replace with fetch('/api/learn',{method:'POST',body:JSON.stringify({id})}).then(r=>{if(!r.ok)throw 0})
+const pending=new Set();
+async function learn(id){if(status(id)!=='available'||pending.has(id))return;pending.add(id);
+  learned.add(id);save();paint();close();burst(id,byId[id].cat==='ai'?'#9B7BD6':'#39FF14');salute(V.x+byId[id].x*V.k,V.y+byId[id].y*V.k);
+  toast('+'+byId[id].xp+' XP · '+byId[id].label,'ok');
+  try{await api.learn(id)}catch(e){learned.delete(id);save();paint();toast('Could not sync — change reverted','err')}finally{pending.delete(id)}}
+
+/* ---------- FINAL EXAM ---------- */
+function finalTest(){close();const my=gen,C=$('#card'),pool=N.map(n=>M[n.id].q);
+  const pick=pool.map(a=>a[Math.random()*a.length|0]),rest=shuf(pool.flatMap((a,i)=>a.filter(q=>q!==pick[i])));
+  const Q=shuf(pick.concat(rest.slice(0,4)));let k=0,sc=0;veil.classList.add('show');
+  const show=()=>{if(my!==gen)return;if(k>=Q.length)return done();const [qq,ok,...bad]=Q[k],ord=shuf([ok,...bad].map((o,i)=>[o,i]));
+    C.innerHTML=`<div class="tag">FINAL EXAM · ${k+1}/20 · correct ${sc}</div><h2 style="font-size:18px">${qq}</h2><div class="prog"><i style="width:${k/20*100}%"></i></div>`+ord.map(([o,i])=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+`<div class="row"><button class="btn" id="cx">Abort</button></div>`;
+    $('#cx').onclick=close;
+    C.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=+b.dataset.i===0;if(g)sc++;b.classList.add(g?'good':'bad');C.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');setTimeout(()=>{k++;show()},650)})};
+  const done=()=>{const pass=sc>=16;if(pass){fin=1;save();paint();[0,300,600,900,1200].forEach(d=>setTimeout(()=>boom(innerWidth*(.2+Math.random()*.6),innerHeight*(.2+Math.random()*.4),80),d))}
+    C.innerHTML=`<div class="tag">${pass?'PASSED':'NOT PASSED'}</div><h2>${sc} / 20</h2><p>${pass?'🏆 You are a SkillGraph master! Every skill is confirmed.':'You need at least 16 correct answers. Review the lessons and try again.'}</p><div class="row"><button class="btn" id="cx">Close</button>${pass?'':'<button class="btn go" id="rt">Try again</button>'}</div>`;
+    $('#cx').onclick=close;if(!pass)$('#rt').onclick=finalTest};
+  show()}
+$('#finb').onclick=finalTest;
+
+/* ---------- ACCOUNTS (local, localStorage) ---------- */
+const hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent('sg:'+s)))}};
+let reg=0;
+function authUI(){$('#acard').innerHTML=`<h2>SKILL<span style="color:var(--blue)">GRAPH</span></h2><p>${reg?'Create an account — your progress will be saved':'Log in to continue leveling up'}</p><div class="tabs"><button class="btn ${reg?'':'on'}" id="t0">Log in</button><button class="btn ${reg?'on':''}" id="t1">Sign up</button></div><input class="inp" id="an" placeholder="username" autocomplete="username"><input class="inp" id="ap" type="password" placeholder="password" autocomplete="${reg?'new-password':'current-password'}"><div id="aerr"></div><button class="btn go" id="ago" style="width:100%;padding:11px">${reg?'Create account':'Log in'}</button><p style="margin:12px 0 0;font-size:11px">Data is stored only in this browser.</p>`;
+  $('#t0').onclick=()=>{reg=0;authUI()};$('#t1').onclick=()=>{reg=1;authUI()};$('#ago').onclick=submit;$('#ap').onkeydown=e=>{if(e.key==='Enter')submit()}}
+async function submit(){const n=$('#an').value.trim().toLowerCase(),p=$('#ap').value,err=m=>$('#aerr').textContent=m;
+  if(n.length<3||p.length<4)return err('Username 3+ characters, password 4+');
+  const users=LS.g('sg.users')||{},h=await hash(p);
+  if(reg){if(users[n])return err('This username is taken');users[n]=h;LS.s('sg.users',users)}
+  else if(users[n]!==h)return err('Wrong username or password');
+  LS.s('sg.session',n);enter(n)}
+function enter(n){user=n;const d=LS.g('sg.d.'+n)||{};learned=new Set(d.l||[]);bonus=d.b||0;fin=d.f||0;$('#auth').classList.add('hide');$('#who').textContent='@'+n;paint();toast('Welcome, '+n,'ok')}
+$('#out').onclick=()=>{close();LS.s('sg.session',null);user=null;learned=new Set();bonus=0;fin=0;paint();reg=0;authUI();$('#auth').classList.remove('hide')};
 
 /* ---------- POMODORO ---------- */
 let mode='focus',left=1500,timer=null;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function showP(){const tot=mode==='focus'?1500:300;$('#ptime').textContent=fmt(left);$('#pring').style.strokeDashoffset=138.2*(1-left/tot);
-  $('#pmode').textContent=mode==='focus'?'ФОКУС':'ПЕРЕРЫВ';$('#pring').style.stroke=mode==='focus'?'#00F0FF':'#39FF14'}
-$('#pgo').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#pgo').textContent='СТАРТ';return}
-  $('#pgo').textContent='ПАУЗА';timer=setInterval(()=>{left--;if(left<=0){if(mode==='focus'){bonus+=25;save();paint();toast('Фокус-сессия завершена · +25 XP','ok')}
+  $('#pmode').textContent=mode==='focus'?'FOCUS':'BREAK';$('#pring').style.stroke=mode==='focus'?'#00F0FF':'#39FF14'}
+$('#pgo').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#pgo').textContent='START';return}
+  $('#pgo').textContent='PAUSE';timer=setInterval(()=>{left--;if(left<=0){if(mode==='focus'){bonus+=25;save();paint();toast('Focus session complete · +25 XP','ok')}
     mode=mode==='focus'?'break':'focus';left=mode==='focus'?1500:300}showP()},1000)};
-$('#prs').onclick=()=>{clearInterval(timer);timer=null;mode='focus';left=1500;$('#pgo').textContent='СТАРТ';showP()};
+$('#prs').onclick=()=>{clearInterval(timer);timer=null;mode='focus';left=1500;$('#pgo').textContent='START';showP()};
 
-/* ---------- САЛЮТ ---------- */
-const cv=$('#fw'),cx=cv.getContext('2d');let P=[],raf=0;
-const sizeC=()=>{cv.width=innerWidth;cv.height=innerHeight};sizeC();addEventListener('resize',sizeC);
-function boom(x,y,n=60){const c=['#00F0FF','#39FF14','#FF2E97','#9B7BD6','#FFD166'];for(let i=0;i<n;i++){const a=Math.random()*6.283,v=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:c[i%5],r:1.5+Math.random()*2})}if(!raf)raf=requestAnimationFrame(tick)}
-function tick(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l>0);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.985;p.l-=.014;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()});raf=P.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
-const salute=(x,y)=>[0,180,360].forEach((d,i)=>setTimeout(()=>boom(x+(i-1)*70,y-(i%2)*60,70),d));
-
-/* ---------- ФИНАЛЬНЫЙ ТЕСТ (20 вопросов) ---------- */
-function finalTest(){const C=$('#card'),pool=N.map(n=>M[n.id].qs);
-  const pick=pool.map(a=>a[Math.random()*a.length|0]),rest=pool.flatMap((a,i)=>a.filter(q=>q!==pick[i])).sort(()=>Math.random()-.5);
-  const Q=pick.concat(rest.slice(0,4)).sort(()=>Math.random()-.5);let k=0,sc=0;veil.classList.add('show');
-  const show=()=>{if(k>=Q.length)return done();const [qq,opts,ok]=Q[k],ord=opts.map((o,i)=>[o,i]).sort(()=>Math.random()-.5);
-    C.innerHTML=`<div class="tag">ФИНАЛЬНЫЙ ТЕСТ · ${k+1}/20 · верно ${sc}</div><h2 style="font-size:18px">${qq}</h2><div class="prog"><i style="width:${k/20*100}%"></i></div>`+ord.map(([o,i])=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')+`<div class="row"><button class="btn" id="cx">Прервать</button></div>`;
-    $('#cx').onclick=close;
-    C.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=+b.dataset.i===ok;if(g)sc++;b.classList.add(g?'good':'bad');C.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');setTimeout(()=>{k++;show()},700)})};
-  const done=()=>{const pass=sc>=16;if(pass){fin=1;save();paint();[0,300,600,900,1200].forEach(d=>setTimeout(()=>boom(innerWidth*(.2+Math.random()*.6),innerHeight*(.2+Math.random()*.4),90),d))}
-    C.innerHTML=`<div class="tag">${pass?'ПРОЙДЕНО':'НЕ ПРОЙДЕНО'}</div><h2>${sc} / 20</h2><p>${pass?'🏆 Вы мастер SkillGraph! Все навыки подтверждены.':'Нужно минимум 16 верных ответов. Повторите материал в узлах и попробуйте снова.'}</p><div class="row"><button class="btn" id="cx">Закрыть</button>${pass?'':'<button class="btn go" id="rt">Ещё раз</button>'}</div>`;
-    $('#cx').onclick=close;if(!pass)$('#rt').onclick=finalTest};
-  show()}
-$('#finb').onclick=finalTest;
-
-/* ---------- АККАУНТЫ (локально, localStorage) ---------- */
-const hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent('sg:'+s)))}};
-let reg=0;
-function authUI(){$('#acard').innerHTML=`<h2>SKILL<span style="color:var(--blue)">GRAPH</span></h2><p>${reg?'Создайте аккаунт — прогресс сохранится':'Войдите, чтобы продолжить прокачку'}</p><div class="tabs"><button class="btn ${reg?'':'on'}" id="t0">Вход</button><button class="btn ${reg?'on':''}" id="t1">Регистрация</button></div><input class="inp" id="an" placeholder="имя пользователя" autocomplete="username"><input class="inp" id="ap" type="password" placeholder="пароль" autocomplete="${reg?'new-password':'current-password'}"><div id="aerr"></div><button class="btn go" id="ago" style="width:100%;padding:11px">${reg?'Создать аккаунт':'Войти'}</button><p style="margin:12px 0 0;font-size:11px">Данные хранятся только в этом браузере.</p>`;
-  $('#t0').onclick=()=>{reg=0;authUI()};$('#t1').onclick=()=>{reg=1;authUI()};$('#ago').onclick=submit;$('#ap').onkeydown=e=>{if(e.key==='Enter')submit()}}
-async function submit(){const n=$('#an').value.trim().toLowerCase(),p=$('#ap').value,err=m=>$('#aerr').textContent=m;
-  if(n.length<3||p.length<4)return err('Имя от 3 символов, пароль от 4');
-  const users=LS.g('sg.users')||{},h=await hash(p);
-  if(reg){if(users[n])return err('Такое имя уже занято');users[n]=h;LS.s('sg.users',users)}
-  else if(users[n]!==h)return err('Неверное имя или пароль');
-  LS.s('sg.session',n);enter(n)}
-function enter(n){user=n;const d=LS.g('sg.d.'+n)||{};learned=new Set(d.l||[]);bonus=d.b||0;fin=d.f||0;$('#auth').classList.add('hide');$('#who').textContent='@'+n;paint();toast('Добро пожаловать, '+n,'ok')}
-$('#out').onclick=()=>{LS.s('sg.session',null);user=null;learned=new Set();bonus=0;fin=0;paint();close();reg=0;authUI();$('#auth').classList.remove('hide')};
 const ss=LS.g('sg.session');if(ss&&(LS.g('sg.users')||{})[ss])enter(ss);else authUI();
 paint();showP();fit();
 </script>
