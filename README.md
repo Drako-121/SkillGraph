@@ -3,7 +3,7 @@
 **Level up your IT career like an RPG character.**
 SkillGraph is an interactive skill tree for learning software development. Instead of a boring list of videos, you pan and zoom across a glowing graph, unlock nodes by their dependencies, pass quizzes, and race the clock in Pro mode, guided by a robot-cat mascot named **Byte**.
 
-> Live demo: `https://YOUR_USERNAME.github.io/skillgraph/` (replace after deploying)
+> Live demo: `https://Drako-121.github.io/SkillGraph/` (replace after deploying)
 
 ---
 
